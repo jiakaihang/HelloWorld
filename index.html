@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Quick MBTI · 极简 MBTI 性格测试</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%A0%3C/text%3E%3C/svg%3E" />
+  <title>Quick Zodiac · 极简星座性格测试</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9C%A8%3C/text%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #0f172a;
@@ -89,44 +89,64 @@
       font-size: 13px;
       margin-bottom: 12px;
     }
-    .result-type {
-      font-size: 64px;
+    .result-emoji {
+      text-align: center;
+      font-size: 72px;
+      line-height: 1;
+      margin: 8px 0;
+    }
+    .result-name {
+      font-size: 32px;
       font-weight: 700;
       text-align: center;
       background: linear-gradient(90deg, var(--accent), #ec4899);
       -webkit-background-clip: text;
       background-clip: text;
       color: transparent;
-      margin: 16px 0 8px;
-      letter-spacing: 4px;
+      margin: 4px 0 4px;
+      letter-spacing: 2px;
     }
-    .result-name {
+    .result-trait {
       text-align: center;
-      font-size: 18px;
+      font-size: 15px;
       color: var(--muted);
       margin-bottom: 24px;
+      line-height: 1.6;
     }
-    .dims { display: grid; gap: 12px; margin-bottom: 24px; }
-    .dim {
+    .ranking {
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+      margin-bottom: 20px;
+    }
+    .ranking-title {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .rank-row {
       display: grid;
-      grid-template-columns: 24px 1fr 24px;
+      grid-template-columns: 28px 1fr auto;
       align-items: center;
       gap: 12px;
-      font-size: 13px;
+      padding: 8px 0;
+      font-size: 14px;
     }
-    .dim-bar {
-      height: 8px;
+    .rank-bar {
+      height: 6px;
       background: var(--border);
-      border-radius: 4px;
-      position: relative;
+      border-radius: 3px;
       overflow: hidden;
     }
-    .dim-fill {
-      position: absolute;
-      top: 0;
-      bottom: 0;
+    .rank-fill {
+      height: 100%;
       background: linear-gradient(90deg, var(--accent), #a855f7);
-      border-radius: 4px;
+      border-radius: 3px;
+    }
+    .rank-pct {
+      color: var(--muted);
+      font-size: 12px;
+      width: 36px;
+      text-align: right;
     }
     .restart {
       display: block;
@@ -153,89 +173,162 @@
   <main class="card" id="app"></main>
 
   <script>
-    const QUESTIONS = [
-      { q: "周末理想的安排是？", a: "和一群朋友聚会聊天", b: "一个人窝在家里看书或追剧", dim: "EI" },
-      { q: "在团体中你通常是？", a: "主动发起话题的那个", b: "倾听并适时回应的那个", dim: "EI" },
-      { q: "做决定时你更看重？", a: "现有的事实和具体数据", b: "未来的可能性和潜在意义", dim: "SN" },
-      { q: "学习新东西时你偏好？", a: "按部就班、循序渐进", b: "先抓概念、跳跃式理解", dim: "SN" },
-      { q: "评价一件事时你更依赖？", a: "逻辑分析和客观标准", b: "个人感受和对他人的影响", dim: "TF" },
-      { q: "朋友向你倾诉时你会？", a: "帮 ta 分析问题、给建议", b: "先共情、给情绪上的支持", dim: "TF" },
-      { q: "你的日常更接近？", a: "提前列计划、按计划执行", b: "随心而动、灵活应变", dim: "JP" },
-      { q: "面对截止日期你通常？", a: "提前完成，留出余量", b: "临近时高效冲刺", dim: "JP" },
-    ];
-
-    const TYPES = {
-      INTJ: "建筑师", INTP: "逻辑学家", ENTJ: "指挥官", ENTP: "辩论家",
-      INFJ: "提倡者", INFP: "调停者", ENFJ: "主人公", ENFP: "竞选者",
-      ISTJ: "物流师", ISFJ: "守卫者", ESTJ: "总经理", ESFJ: "执政官",
-      ISTP: "鉴赏家", ISFP: "探险家", ESTP: "企业家", ESFP: "表演者",
+    const SIGNS = {
+      Aries:       { zh: "白羊座", emoji: "♈️", trait: "热情直率，行动派，敢想敢做。" },
+      Taurus:      { zh: "金牛座", emoji: "♉️", trait: "务实稳重，享受当下，慢热但长情。" },
+      Gemini:      { zh: "双子座", emoji: "♊️", trait: "灵活机敏，好奇心强，善于沟通。" },
+      Cancer:      { zh: "巨蟹座", emoji: "♋️", trait: "敏感温柔，重视家庭，共情力强。" },
+      Leo:         { zh: "狮子座", emoji: "♌️", trait: "自信耀眼，慷慨豪迈，天生主角。" },
+      Virgo:       { zh: "处女座", emoji: "♍️", trait: "细致严谨，追求完美，逻辑清晰。" },
+      Libra:       { zh: "天秤座", emoji: "♎️", trait: "优雅平衡，重视公平与美感。" },
+      Scorpio:     { zh: "天蝎座", emoji: "♏️", trait: "深邃神秘，洞察力强，爱憎分明。" },
+      Sagittarius: { zh: "射手座", emoji: "♐️", trait: "自由乐观，热爱探索，向往远方。" },
+      Capricorn:   { zh: "摩羯座", emoji: "♑️", trait: "坚毅自律，目标明确，长期主义者。" },
+      Aquarius:    { zh: "水瓶座", emoji: "♒️", trait: "独立创新，思想前卫，重视自由。" },
+      Pisces:      { zh: "双鱼座", emoji: "♓️", trait: "感性浪漫，富有想象，温柔治愈。" },
     };
+
+    const QUESTIONS = [
+      {
+        q: "周末理想的安排是？",
+        options: [
+          { text: "出门运动或来一场说走就走的小冒险", signs: ["Aries", "Sagittarius"] },
+          { text: "在家做料理、布置房间或养植物", signs: ["Taurus", "Virgo"] },
+          { text: "约朋友聊天、逛展、看演出", signs: ["Gemini", "Libra"] },
+          { text: "一个人窝着看电影、写日记", signs: ["Cancer", "Pisces"] },
+        ],
+      },
+      {
+        q: "朋友最常这样形容你？",
+        options: [
+          { text: "热情直率，自带气场", signs: ["Aries", "Leo"] },
+          { text: "靠谱踏实，话不多但能扛事", signs: ["Taurus", "Capricorn"] },
+          { text: "风趣健谈，思路跳跃", signs: ["Gemini", "Aquarius"] },
+          { text: "温柔体贴，容易心软", signs: ["Cancer", "Pisces"] },
+        ],
+      },
+      {
+        q: "做决定时你更倾向？",
+        options: [
+          { text: "凭直觉立刻拍板", signs: ["Aries", "Sagittarius"] },
+          { text: "列计划、看数据、仔细分析", signs: ["Virgo", "Capricorn"] },
+          { text: "听不同意见、权衡再决定", signs: ["Gemini", "Libra"] },
+          { text: "看心情和当下的感觉", signs: ["Cancer", "Pisces"] },
+        ],
+      },
+      {
+        q: "最受不了的事？",
+        options: [
+          { text: "做事拖沓磨蹭", signs: ["Aries", "Leo"] },
+          { text: "朝令夕改、不守承诺", signs: ["Taurus", "Capricorn"] },
+          { text: "思想僵化、不能讨论", signs: ["Aquarius", "Gemini"] },
+          { text: "情感冷漠、没有共情", signs: ["Cancer", "Scorpio"] },
+        ],
+      },
+      {
+        q: "在团队里你通常是？",
+        options: [
+          { text: "冲在最前面带头干的人", signs: ["Aries", "Leo", "Sagittarius"] },
+          { text: "把细节做扎实的人", signs: ["Taurus", "Virgo", "Capricorn"] },
+          { text: "出点子、协调氛围的人", signs: ["Gemini", "Libra", "Aquarius"] },
+          { text: "默默关注每个人状态的人", signs: ["Cancer", "Scorpio", "Pisces"] },
+        ],
+      },
+      {
+        q: "谈恋爱你最看重？",
+        options: [
+          { text: "激情和新鲜感", signs: ["Aries", "Leo"] },
+          { text: "安全感和长久陪伴", signs: ["Taurus", "Capricorn"] },
+          { text: "聊得来、思想有共鸣", signs: ["Gemini", "Libra", "Aquarius"] },
+          { text: "深度连接、心灵契合", signs: ["Scorpio", "Pisces", "Cancer"] },
+        ],
+      },
+      {
+        q: "你最享受的瞬间是？",
+        options: [
+          { text: "站在聚光灯下被认可", signs: ["Leo", "Aries"] },
+          { text: "完成一件精致的作品", signs: ["Virgo", "Capricorn"] },
+          { text: "探索新知识、新地方", signs: ["Sagittarius", "Aquarius", "Gemini"] },
+          { text: "为重要的人付出、被需要", signs: ["Cancer", "Pisces", "Libra"] },
+        ],
+      },
+      {
+        q: "你最隐藏的天赋是？",
+        options: [
+          { text: "领导力和果断决策", signs: ["Aries", "Leo", "Capricorn"] },
+          { text: "观察细节和洞察人心", signs: ["Virgo", "Scorpio"] },
+          { text: "天马行空的逻辑和创意", signs: ["Aquarius", "Gemini"] },
+          { text: "共情和治愈他人", signs: ["Pisces", "Cancer"] },
+        ],
+      },
+    ];
 
     const app = document.getElementById("app");
     let current = 0;
-    const scores = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+    const scores = Object.fromEntries(Object.keys(SIGNS).map(k => [k, 0]));
 
     function renderQuestion() {
       const item = QUESTIONS[current];
       const progress = (current / QUESTIONS.length) * 100;
       app.innerHTML = `
-        <h1>Quick MBTI</h1>
-        <p class="subtitle">8 题极简版 · 凭直觉选择即可</p>
+        <h1>Quick Zodiac</h1>
+        <p class="subtitle">8 题极简版 · 凭直觉选择最像你的一项</p>
         <div class="progress"><div class="progress-bar" style="width:${progress}%"></div></div>
-        <div class="meta"><span>第 ${current + 1} / ${QUESTIONS.length} 题</span><span>${item.dim}</span></div>
+        <div class="meta"><span>第 ${current + 1} / ${QUESTIONS.length} 题</span></div>
         <div class="question">${item.q}</div>
         <div class="options">
-          <button class="option" data-pick="a">A. ${item.a}</button>
-          <button class="option" data-pick="b">B. ${item.b}</button>
+          ${item.options.map((opt, i) => `
+            <button class="option" data-idx="${i}">${String.fromCharCode(65 + i)}. ${opt.text}</button>
+          `).join("")}
         </div>
       `;
       app.querySelectorAll(".option").forEach(btn => {
-        btn.addEventListener("click", () => choose(btn.dataset.pick));
+        btn.addEventListener("click", () => choose(parseInt(btn.dataset.idx, 10)));
       });
     }
 
-    function choose(pick) {
-      const item = QUESTIONS[current];
-      const [first, second] = item.dim.split("");
-      scores[pick === "a" ? first : second] += 1;
+    function choose(idx) {
+      const opt = QUESTIONS[current].options[idx];
+      opt.signs.forEach(s => { scores[s] += 1; });
       current += 1;
       if (current < QUESTIONS.length) renderQuestion();
       else renderResult();
     }
 
     function renderResult() {
-      const type =
-        (scores.E >= scores.I ? "E" : "I") +
-        (scores.S >= scores.N ? "S" : "N") +
-        (scores.T >= scores.F ? "T" : "F") +
-        (scores.J >= scores.P ? "J" : "P");
-      const name = TYPES[type] || "";
+      const ranked = Object.entries(scores)
+        .sort((a, b) => b[1] - a[1]);
+      const [topKey, topScore] = ranked[0];
+      const top = SIGNS[topKey];
+      const max = topScore || 1;
 
-      const dimRow = (left, right) => {
-        const total = scores[left] + scores[right];
-        const pct = total ? (scores[left] / total) * 100 : 50;
+      const top3 = ranked.slice(0, 3).map(([k, v]) => {
+        const s = SIGNS[k];
+        const pct = Math.round((v / max) * 100);
         return `
-          <div class="dim">
-            <span>${left}</span>
-            <div class="dim-bar"><div class="dim-fill" style="width:${pct}%"></div></div>
-            <span>${right}</span>
+          <div class="rank-row">
+            <span>${s.emoji}</span>
+            <div>
+              <div style="margin-bottom:4px">${s.zh}</div>
+              <div class="rank-bar"><div class="rank-fill" style="width:${pct}%"></div></div>
+            </div>
+            <span class="rank-pct">${pct}%</span>
           </div>
         `;
-      };
+      }).join("");
 
       app.innerHTML = `
-        <h1>测试结果</h1>
-        <p class="subtitle">基于你的 8 题选择</p>
-        <div class="result-type">${type}</div>
-        <div class="result-name">${name}</div>
-        <div class="dims">
-          ${dimRow("E", "I")}
-          ${dimRow("S", "N")}
-          ${dimRow("T", "F")}
-          ${dimRow("J", "P")}
+        <h1>你的星座匹配</h1>
+        <p class="subtitle">基于性格倾向，不基于出生日期</p>
+        <div class="result-emoji">${top.emoji}</div>
+        <div class="result-name">${top.zh}</div>
+        <div class="result-trait">${top.trait}</div>
+        <div class="ranking">
+          <div class="ranking-title">你的 Top 3 匹配</div>
+          ${top3}
         </div>
         <button class="restart" id="restart">再测一次</button>
-        <footer>Quick MBTI · 仅供娱乐</footer>
+        <footer>Quick Zodiac · 仅供娱乐</footer>
       `;
       document.getElementById("restart").addEventListener("click", () => {
         current = 0;

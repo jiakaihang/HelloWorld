@@ -1,6 +1,8 @@
-# Quick MBTI
+# Quick Zodiac
 
-最轻量的 MBTI 性格测试静态网页 —— 单文件 `index.html`，无构建步骤，无依赖。
+最轻量的星座性格测试静态网页 —— 单文件 `index.html`，无构建步骤，无依赖。
+
+基于 8 道选择题，分析性格倾向并匹配最契合的星座（不依赖出生日期）。
 
 ## 本地预览
 
@@ -12,20 +14,17 @@ npx serve .
 
 打开 http://localhost:3000
 
+## 部署到 GitHub Pages（最简单）
+
+手机浏览器打开：
+`https://github.com/jiakaihang/HelloWorld/settings/pages`
+
+- **Source** 选 `Deploy from a branch`
+- **Branch** 选 `claude/mbti-test-webapp-Uz6Wl`，路径选 `/ (root)`
+- 点 **Save**
+
+部署后访问：`https://jiakaihang.github.io/HelloWorld/`
+
 ## 部署到 Vercel
 
-最快路径（推荐）：
-
-1. 访问 https://vercel.com/new
-2. 选择 GitHub 仓库 `jiakaihang/helloworld`，分支 `claude/mbti-test-webapp-Uz6Wl`
-3. **Project Name** 填 `quick-mbti`（或自定义），框架选 **Other**
-4. **Root Directory** 保持仓库根目录，直接点 Deploy
-
-部署成功后默认域名为 `quick-mbti.vercel.app`（若被占用，Vercel 会自动加后缀）。
-
-也可以本地用 CLI：
-
-```bash
-npm i -g vercel
-vercel --prod
-```
+`https://vercel.com/new` → Import 仓库 → 选分支 `claude/mbti-test-webapp-Uz6Wl` → Deploy。
